@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#080a12">
+  <meta name="description" content="A portfolio made with Portfolio Studio.">
+  <title>Portfolio — Portfolio Studio</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="public-portfolio.css">
+  <script type="module" src="portfolio.js"></script>
+</head>
+<body class="public-portfolio">
+  <a class="skip-link" href="#portfolio-main">Skip to portfolio</a>
+  <header class="public-header"><a class="wordmark" href="index.html"><span class="wordmark-mark">K<span>.</span></span><span class="wordmark-name">PORTFOLIO STUDIO</span></a><a class="studio-back" href="studio.html">Create your own ↗</a></header>
+  <main class="public-shell" id="portfolio-main">
+    <p class="public-status" id="portfolio-status" role="status" aria-live="polite">Loading portfolio…</p>
+    <article id="portfolio-content" hidden>
+      <section class="public-hero">
+        <p class="eyebrow"><span class="public-dot"></span> PORTFOLIO / <span id="public-location">INDEPENDENT</span></p>
+        <h1 id="public-name"></h1>
+        <p class="public-headline" id="public-headline"></p>
+        <p class="public-bio" id="public-bio"></p>
+        <a class="public-website" id="public-website" hidden target="_blank" rel="noopener noreferrer">Visit my website <span aria-hidden="true">↗</span></a>
+      </section>
+      <section class="public-projects" id="public-projects-section" hidden aria-labelledby="public-projects-title">
+        <div class="public-section-title"><p class="eyebrow"><span>SELECTED WORK</span> / PROJECTS</p><h2 id="public-projects-title">Things I’ve <span>made.</span></h2></div>
+        <div class="public-project-grid" id="public-projects"></div>
+      </section>
+    </article>
+    <section class="public-error" id="portfolio-error" hidden>
+      <p class="eyebrow"><span>PORTFOLIO / UNAVAILABLE</span></p>
+      <h1>This page isn’t<br><span>published.</span></h1>
+      <p id="portfolio-error-message">It may be private, unpublished, or the link may be incorrect.</p>
+      <a class="studio-button" href="index.html">Back to Krishna’s portfolio</a>
+    </section>
+  </main>
+  <footer class="public-footer"><span>Made with <a href="index.html">Krishna’s Portfolio Studio</a></span><a href="studio.html">Create your own portfolio ↗</a></footer>
+</body>
+</html>

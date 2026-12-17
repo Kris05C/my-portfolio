@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#080a12">
+  <meta name="description" content="Create and publish your portfolio with Krishna's portfolio studio.">
+  <title>Portfolio Studio — Krishna Chaurasiya</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="studio-ui.css">
+  <script type="module" src="studio.js"></script>
+</head>
+<body class="studio-page">
+  <a class="skip-link" href="#studio-main">Skip to content</a>
+  <header class="studio-header">
+    <a class="wordmark" href="index.html" aria-label="Krishna Chaurasiya, home"><span class="wordmark-mark">K<span>.</span></span><span class="wordmark-name">KRISHNA CHAURASIYA</span></a>
+    <a class="studio-back" href="index.html">← Back to portfolio</a>
+  </header>
+  <main class="studio-shell" id="studio-main">
+    <div class="studio-heading">
+      <p class="eyebrow"><span>PORTFOLIO STUDIO</span> / YOUR SPACE TO BUILD</p>
+      <h1>Make your work<br><span>easy to find.</span></h1>
+      <p>Create an account, shape your profile, and publish when you are ready. Drafts are private; published portfolios are visible to everyone.</p>
+    </div>
+    <p class="studio-status" id="studio-status" role="status" aria-live="polite"></p>
+    <section class="auth-panel" id="auth-panel" aria-label="Sign in or create an account">
+      <div class="auth-grid">
+        <form class="studio-card" id="signup-form">
+          <p class="eyebrow"><span>01</span> / NEW HERE?</p>
+          <h2>Create your account</h2>
+          <label for="signup-email">Email address</label>
+          <input id="signup-email" name="email" type="email" autocomplete="email" maxlength="254" required>
+          <label for="signup-password">Password</label>
+          <input id="signup-password" name="password" type="password" autocomplete="new-password" minlength="8" maxlength="72" required>
+          <label class="consent-label"><input id="signup-consent" type="checkbox" required><span>I understand my draft is private, and that publishing makes the information in my portfolio publicly visible.</span></label>
+          <button class="studio-button" type="submit">Sign up <span aria-hidden="true">↗</span></button>
+          <p class="form-hint">We use Supabase Auth for accounts. Your password is never stored by this site.</p>
+        </form>
+        <form class="studio-card" id="signin-form">
+          <p class="eyebrow"><span>02</span> / WELCOME BACK</p>
+          <h2>Sign in</h2>
+          <label for="signin-email">Email address</label>
+          <input id="signin-email" name="email" type="email" autocomplete="email" maxlength="254" required>
+          <label for="signin-password">Password</label>
+          <input id="signin-password" name="password" type="password" autocomplete="current-password" maxlength="72" required>
+          <button class="studio-button studio-button-secondary" type="submit">Sign in <span aria-hidden="true">→</span></button>
+          <button class="text-button" id="forgot-password-button" type="button">Forgot your password?</button>
+          <p class="form-hint">Email confirmation must be complete before you can create or edit a portfolio.</p>
+        </form>
+      </div>
+      <form class="studio-card recovery-card" id="recovery-form" hidden>
+        <p class="eyebrow"><span>ACCOUNT RECOVERY</span> / SET A NEW PASSWORD</p>
+        <h2>Reset your password</h2>
+        <label for="new-password">New password</label>
+        <input id="new-password" name="password" type="password" autocomplete="new-password" minlength="8" maxlength="72" required>
+        <label for="confirm-password">Confirm new password</label>
+        <input id="confirm-password" name="confirm-password" type="password" autocomplete="new-password" minlength="8" maxlength="72" required>
+        <button class="studio-button" type="submit">Save new password</button>
+      </form>
+    </section>
+    <section class="editor-panel" id="editor-panel" hidden aria-labelledby="editor-title">
+      <div class="editor-topline">
+        <div><p class="eyebrow"><span>YOUR WORKSPACE</span> / PROFILE EDITOR</p><h2 id="editor-title">Your portfolio</h2></div>
+        <button class="studio-button studio-button-quiet" id="signout-button" type="button">Sign out</button>
+      </div>
+      <form class="editor-form" id="portfolio-form">
+        <div class="editor-grid">
+          <div class="editor-field"><label for="portfolio-name">Name</label><input id="portfolio-name" name="name" maxlength="100" required placeholder="Your name"></div>
+          <div class="editor-field"><label for="portfolio-headline">Headline</label><input id="portfolio-headline" name="headline" maxlength="120" required placeholder="Designer, developer, maker..."></div>
+          <div class="editor-field editor-full"><label for="portfolio-bio">About you</label><textarea id="portfolio-bio" name="bio" rows="5" maxlength="1200" required placeholder="A short introduction about what you do and what you care about."></textarea></div>
+          <div class="editor-field"><label for="portfolio-location">Location <span>(optional)</span></label><input id="portfolio-location" name="location" maxlength="120" placeholder="City, country"></div>
+          <div class="editor-field"><label for="portfolio-website">Website <span>(optional, include https://)</span></label><input id="portfolio-website" name="website_url" type="url" maxlength="300" placeholder="https://example.com"></div>
+          <div class="editor-field"><label for="portfolio-theme">Visual theme</label><select id="portfolio-theme" name="theme"><option value="aurora">Aurora — teal and violet</option><option value="ember">Ember — warm coral</option><option value="mono">Monochrome — minimal</option></select></div>
+        </div>
+        <fieldset class="project-editor">
+          <legend>Projects <span>Up to 6 projects</span></legend>
+          <div id="project-fields"></div>
+          <button class="add-project-button" id="add-project-button" type="button">＋ Add a project</button>
+        </fieldset>
+        <div class="editor-actions">
+          <button class="studio-button" id="save-button" type="submit">Save changes</button>
+          <button class="studio-button studio-button-publish" id="publish-button" type="button">Publish portfolio</button>
+          <a class="studio-button studio-button-quiet" id="view-portfolio" href="portfolio.html" target="_blank" rel="noopener noreferrer" hidden>View live page ↗</a>
+          <button class="studio-button studio-button-danger" id="delete-portfolio-button" type="button">Delete portfolio data</button>
+          <span class="publish-state" id="publish-state"></span>
+        </div>
+      </form>
+      <p class="privacy-note">Only your signed-in account can read or edit your draft. Anyone can view it after you publish. Avoid adding information you do not want public. You can unpublish at any time.</p>
+    </section>
+  </main>
+  <footer class="studio-footer"><span>Built by <a href="index.html">Krishna Chaurasiya</a></span><span>Your portfolio data is stored in the connected Supabase project.</span></footer>
+</body>
+</html>
