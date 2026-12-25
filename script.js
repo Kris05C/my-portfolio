@@ -13,6 +13,7 @@
     introFinished = true;
     root.classList.add("intro-done");
     if (preloader) {
+      preloader.setAttribute("aria-hidden", "true");
       preloader.classList.add("is-done");
       window.setTimeout(() => preloader.remove(), 450);
     }
@@ -21,7 +22,8 @@
   if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
     finishIntro();
   } else {
-    window.addEventListener("load", () => window.setTimeout(finishIntro, 450), { once: true });
+    if (document.readyState === "complete") window.setTimeout(finishIntro, 450);
+    else window.addEventListener("load", () => window.setTimeout(finishIntro, 450), { once: true });
     window.setTimeout(finishIntro, 1400);
   }
 
@@ -68,6 +70,13 @@
       const active = nav.querySelector("a.active");
       if (active) setActiveLink(active);
     });
+    const initialActive = nav.querySelector("a.active") || navLinks[0];
+    if (initialActive) {
+      setActiveLink(initialActive);
+      if (document.fonts && document.fonts.ready) {
+        document.fonts.ready.then(() => setActiveLink(nav.querySelector("a.active") || initialActive));
+      }
+    }
   }
 
   const progress = document.querySelector(".scroll-progress span");
@@ -75,6 +84,9 @@
   const updateScroll = () => {
     const max = document.documentElement.scrollHeight - window.innerHeight;
     if (progress) progress.style.width = `${max > 0 ? (window.scrollY / max) * 100 : 0}%`;
+    if (max > 0 && window.scrollY >= max - 4 && navLinks.length) {
+      setActiveLink(navLinks[navLinks.length - 1]);
+    }
     scrollQueued = false;
   };
   window.addEventListener("scroll", () => {
@@ -102,7 +114,18 @@
     let height = 0;
     let particles = [];
     let frameId = 0;
+    let heroVisible = true;
     const reducedMotion = motionQuery && motionQuery.matches;
+    const isActive = () => !reducedMotion && heroVisible && !document.hidden;
+    const stopLoop = () => {
+      if (frameId) {
+        window.cancelAnimationFrame(frameId);
+        frameId = 0;
+      }
+    };
+    const startLoop = () => {
+      if (!frameId && isActive()) frameId = window.requestAnimationFrame(paint);
+    };
     const resizeCanvas = () => {
       const bounds = canvas.getBoundingClientRect();
       const ratio = Math.min(window.devicePixelRatio || 1, 1.5);
@@ -120,9 +143,11 @@
         dy: (Math.random() - .5) * .22,
         alpha: Math.random() * .45 + .15
       }));
+      stopLoop();
       paint();
     };
     const paint = () => {
+      frameId = 0;
       context.clearRect(0, 0, width, height);
       particles.forEach((particle, index) => {
         if (!reducedMotion) {
@@ -149,21 +174,33 @@
           }
         }
       });
-      if (!reducedMotion) frameId = window.requestAnimationFrame(paint);
+      startLoop();
     };
     resizeCanvas();
-    window.addEventListener("resize", () => {
-      window.cancelAnimationFrame(frameId);
-      resizeCanvas();
-    }, { passive: true });
+    window.addEventListener("resize", resizeCanvas, { passive: true });
+    document.addEventListener("visibilitychange", () => {
+      if (document.hidden) stopLoop();
+      else startLoop();
+    });
+    const heroSection = document.querySelector("#home");
+    if ("IntersectionObserver" in window && heroSection) {
+      const heroObserver = new IntersectionObserver((entries) => {
+        heroVisible = entries[0] ? entries[0].isIntersecting : true;
+        if (heroVisible) startLoop();
+        else stopLoop();
+      }, { threshold: 0 });
+      heroObserver.observe(heroSection);
+    }
   }
 
   if (window.matchMedia && window.matchMedia("(hover: hover) and (pointer: fine)").matches) {
     const glow = document.querySelector(".cursor-glow");
     if (glow) {
-      root.classList.add("cursor-on");
+      root.classList.add("cursor-on", "cursor-hidden");
       let pointerFrame = 0;
       document.addEventListener("pointermove", (event) => {
+        if (event.pointerType && event.pointerType !== "mouse") return;
+        root.classList.remove("cursor-hidden");
         if (pointerFrame) return;
         pointerFrame = window.requestAnimationFrame(() => {
           glow.style.left = `${event.clientX}px`;
@@ -171,25 +208,53 @@
           pointerFrame = 0;
         });
       }, { passive: true });
+      document.documentElement.addEventListener("pointerleave", () => root.classList.add("cursor-hidden"));
+      window.addEventListener("blur", () => root.classList.add("cursor-hidden"));
     }
   }
 
   const dialog = document.querySelector(".project-dialog");
   const closeDialog = dialog && dialog.querySelector(".dialog-close");
   if (dialog) {
+    let lastTrigger = null;
+    const dialogLink = dialog.querySelector(".dialog-link");
+    const hideDialog = () => {
+      if (typeof dialog.close === "function") {
+        if (dialog.open) dialog.close();
+      } else {
+        dialog.removeAttribute("open");
+        if (lastTrigger) lastTrigger.focus();
+      }
+    };
     document.querySelectorAll(".project-details").forEach((button) => {
       button.addEventListener("click", () => {
+        lastTrigger = button;
         dialog.querySelector("#dialog-title").textContent = button.dataset.title || "Project";
         dialog.querySelector(".dialog-description").textContent = button.dataset.description || "";
         dialog.querySelector(".dialog-stack").textContent = button.dataset.stack || "";
+        if (dialogLink) {
+          const cardLink = button.closest(".project-foot")?.querySelector("a");
+          if (cardLink && cardLink.href) {
+            dialogLink.href = cardLink.href;
+            dialogLink.hidden = false;
+          } else {
+            dialogLink.hidden = true;
+          }
+        }
         if (typeof dialog.showModal === "function") dialog.showModal();
         else dialog.setAttribute("open", "");
         if (closeDialog) closeDialog.focus();
       });
     });
-    if (closeDialog) closeDialog.addEventListener("click", () => dialog.close());
+    if (closeDialog) closeDialog.addEventListener("click", hideDialog);
     dialog.addEventListener("click", (event) => {
-      if (event.target === dialog) dialog.close();
+      if (event.target === dialog) hideDialog();
+    });
+    dialog.addEventListener("close", () => {
+      if (lastTrigger) {
+        lastTrigger.focus();
+        lastTrigger = null;
+      }
     });
   }
 

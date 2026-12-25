@@ -20,19 +20,41 @@ const setStatus = (message, isError = false) => {
   status.dataset.error = String(isError);
 };
 
-if (SUPABASE_URL.includes("YOUR_PROJECT_ID") || SUPABASE_PUBLIC_KEY.includes("YOUR_SUPABASE")) {
+const supabaseUrl = String(SUPABASE_URL || "").trim();
+const supabaseKey = String(SUPABASE_PUBLIC_KEY || "").trim();
+const hasValidSupabaseUrl = (() => {
+  try {
+    const parsed = new URL(supabaseUrl);
+    return (parsed.protocol === "https:" || parsed.hostname === "localhost" || parsed.hostname === "127.0.0.1") && !supabaseUrl.includes("YOUR_PROJECT_ID");
+  } catch {
+    return false;
+  }
+})();
+
+let supabase = null;
+if (!hasValidSupabaseUrl || !supabaseKey || supabaseKey.includes("YOUR_SUPABASE")) {
   setStatus("Connect Supabase first: add your project URL and publishable/anon key in supabase-config.js.", true);
 } else {
-  const supabase = createClient(SUPABASE_URL, SUPABASE_PUBLIC_KEY, {
-    auth: { autoRefreshToken: true, persistSession: true, detectSessionInUrl: true }
-  });
+  try {
+    supabase = createClient(supabaseUrl, supabaseKey, {
+      auth: { autoRefreshToken: true, persistSession: true, detectSessionInUrl: true }
+    });
+  } catch (error) {
+    setStatus(error.message || "Could not initialize Supabase client. Check supabase-config.js.", true);
+  }
+}
+
+if (supabase) {
   let currentUser = null;
   let portfolio = null;
   let busy = false;
+  let workspaceLoadingFor = null;
+  let workspacePromise = null;
+  let inRecovery = false;
 
   const setBusy = (value) => {
     busy = value;
-    document.querySelectorAll(".studio-page button[type=submit], #publish-button, #delete-portfolio-button, #signout-button, #add-project-button").forEach((button) => {
+    document.querySelectorAll(".studio-page button[type=submit], #publish-button, #delete-portfolio-button, #signout-button, #add-project-button, #forgot-password-button, .project-remove").forEach((button) => {
       button.disabled = value;
     });
     deletePortfolioButton.disabled = value || !portfolio || !portfolio.id;
@@ -46,6 +68,7 @@ if (SUPABASE_URL.includes("YOUR_PROJECT_ID") || SUPABASE_PUBLIC_KEY.includes("YO
     remove.type = "button";
     remove.className = "project-remove";
     remove.textContent = "Remove";
+    remove.disabled = busy;
     remove.setAttribute("aria-label", "Remove this project");
     remove.addEventListener("click", () => {
       wrapper.remove();
@@ -53,17 +76,18 @@ if (SUPABASE_URL.includes("YOUR_PROJECT_ID") || SUPABASE_PUBLIC_KEY.includes("YO
     });
     wrapper.append(remove);
     const fields = [
-      ["title", "Project name", "text", 100, project.title || ""],
-      ["description", "Short description", "textarea", 500, project.description || ""],
-      ["url", "Project URL (optional)", "url", 300, project.url || ""],
-      ["stack", "Tools / technologies (optional)", "text", 160, project.stack || ""]
+      ["title", "Project name", "text", 100, project.title || "", ""],
+      ["description", "Short description", "textarea", 500, project.description || "", ""],
+      ["url", "Project URL (optional)", "url", 300, project.url || "", "https://example.com"],
+      ["stack", "Tools / technologies (optional)", "text", 160, project.stack || "", ""]
     ];
-    fields.forEach(([name, labelText, type, maxLength, value]) => {
+    fields.forEach(([name, labelText, type, maxLength, value, placeholder]) => {
       const label = document.createElement("label");
       label.textContent = labelText;
       const input = document.createElement(type === "textarea" ? "textarea" : "input");
       if (type !== "textarea") input.type = type;
       if (type === "textarea") input.rows = 3;
+      if (placeholder) input.placeholder = placeholder;
       input.name = name;
       input.maxLength = maxLength;
       input.value = value;
@@ -103,24 +127,59 @@ if (SUPABASE_URL.includes("YOUR_PROJECT_ID") || SUPABASE_PUBLIC_KEY.includes("YO
     publishState.textContent = row.published ? "Published — visible to everyone." : "Draft — only you can see this.";
     publishButton.textContent = row.published ? "Unpublish portfolio" : "Publish portfolio";
     deletePortfolioButton.disabled = busy || !row.id;
-    viewPortfolio.hidden = !row.published;
-    viewPortfolio.href = `portfolio.html?id=${encodeURIComponent(row.id)}`;
-    viewPortfolio.hidden = !row.published;
+    const isLive = Boolean(row.published && row.id);
+    viewPortfolio.hidden = !isLive;
+    viewPortfolio.href = isLive ? `portfolio.html?id=${encodeURIComponent(row.id)}` : "portfolio.html";
   };
 
-  const openWorkspace = async (user) => {
-    currentUser = user;
-    authPanel.hidden = true;
-    editorPanel.hidden = false;
+  const resetToSignedOut = (statusMessage = "You are signed out.", isError = false) => {
+    currentUser = null;
+    portfolio = null;
+    workspaceLoadingFor = null;
+    inRecovery = false;
+    editorPanel.hidden = true;
+    authPanel.hidden = false;
+    authGrid.hidden = false;
+    recoveryForm.hidden = true;
+    portfolioForm.reset();
+    renderProjects([]);
+    publishState.textContent = "";
+    publishButton.textContent = "Publish portfolio";
+    viewPortfolio.hidden = true;
+    viewPortfolio.href = "portfolio.html";
+    setStatus(statusMessage, isError);
+  };
+
+  const openWorkspace = (user) => {
+    if (!user) return Promise.resolve();
+    if (workspaceLoadingFor === user.id && workspacePromise) return workspacePromise;
+    workspaceLoadingFor = user.id;
     setStatus("Loading your private portfolio…");
-    const { data, error } = await supabase.from("portfolios").select("*").eq("user_id", user.id).maybeSingle();
-    if (error) throw error;
-    if (data) {
-      renderPortfolio(data);
-    } else {
-      renderPortfolio({ user_id: user.id, name: "", headline: "", bio: "", location: "", website_url: "", theme: "aurora", projects: [], published: false });
-    }
-    setStatus(`Signed in as ${user.email || "your account"}. Your changes are saved in your Supabase project.`);
+    workspacePromise = (async () => {
+      try {
+        const { data, error } = await supabase.from("portfolios").select("*").eq("user_id", user.id).maybeSingle();
+        if (error) throw error;
+        currentUser = user;
+        authPanel.hidden = true;
+        editorPanel.hidden = false;
+        if (data) {
+          renderPortfolio(data);
+        } else {
+          renderPortfolio({ user_id: user.id, name: "", headline: "", bio: "", location: "", website_url: "", theme: "aurora", projects: [], published: false });
+        }
+        setStatus(`Signed in as ${user.email || "your account"}. Your changes are saved in your Supabase project.`);
+      } catch (error) {
+        currentUser = null;
+        portfolio = null;
+        editorPanel.hidden = true;
+        authPanel.hidden = false;
+        throw error;
+      } finally {
+        workspaceLoadingFor = null;
+        workspacePromise = null;
+      }
+    })();
+    return workspacePromise;
   };
 
   const submitAuth = async (form, action) => {
@@ -181,7 +240,14 @@ if (SUPABASE_URL.includes("YOUR_PROJECT_ID") || SUPABASE_PUBLIC_KEY.includes("YO
     }
   });
 
+  const clearAuthUrlParams = () => {
+    if (window.location.hash || window.location.search.includes("code=") || window.location.search.includes("error")) {
+      window.history.replaceState(null, "", window.location.pathname);
+    }
+  };
+
   const showRecoveryForm = () => {
+    inRecovery = true;
     authPanel.hidden = false;
     editorPanel.hidden = true;
     authGrid.hidden = true;
@@ -202,9 +268,11 @@ if (SUPABASE_URL.includes("YOUR_PROJECT_ID") || SUPABASE_PUBLIC_KEY.includes("YO
     try {
       const { data, error } = await supabase.auth.updateUser({ password });
       if (error) throw error;
+      inRecovery = false;
       recoveryForm.reset();
       recoveryForm.hidden = true;
       authGrid.hidden = false;
+      clearAuthUrlParams();
       if (data.user) await openWorkspace(data.user);
       setStatus("Your password was updated.");
     } catch (error) {
@@ -214,14 +282,29 @@ if (SUPABASE_URL.includes("YOUR_PROJECT_ID") || SUPABASE_PUBLIC_KEY.includes("YO
     }
   });
 
-  const recoveryRequested = new URLSearchParams(window.location.hash.slice(1)).get("type") === "recovery";
-  supabase.auth.onAuthStateChange((event) => {
-    if (event === "PASSWORD_RECOVERY") showRecoveryForm();
+  const hashParams = new URLSearchParams(window.location.hash.slice(1));
+  const searchParams = new URLSearchParams(window.location.search);
+  const urlAuthError = hashParams.get("error_description") || searchParams.get("error_description") || hashParams.get("error") || searchParams.get("error");
+  const recoveryRequested = hashParams.get("type") === "recovery" && !urlAuthError;
+
+  supabase.auth.onAuthStateChange((event, session) => {
+    if (event === "PASSWORD_RECOVERY") {
+      showRecoveryForm();
+    } else if (event === "SIGNED_IN" && session && session.user && !inRecovery) {
+      clearAuthUrlParams();
+      if (!currentUser || currentUser.id !== session.user.id) {
+        openWorkspace(session.user).catch((error) => {
+          setStatus(error.message || "Could not load your portfolio workspace.", true);
+        });
+      }
+    } else if (event === "SIGNED_OUT") {
+      resetToSignedOut();
+    }
   });
 
-  const savePortfolio = async (event, published = portfolio.published) => {
+  const savePortfolio = async (event, published = portfolio ? portfolio.published : false) => {
     if (event) event.preventDefault();
-    if (busy || !portfolioForm.reportValidity()) return;
+    if (busy || !currentUser || !portfolio || !portfolioForm.reportValidity()) return;
     if (published !== portfolio.published) {
       const action = published ? "Publish this portfolio? Anyone with its link will be able to view your profile and projects." : "Unpublish your portfolio? The public page will no longer be available.";
       if (!window.confirm(action)) return;
@@ -298,13 +381,7 @@ if (SUPABASE_URL.includes("YOUR_PROJECT_ID") || SUPABASE_PUBLIC_KEY.includes("YO
     try {
       const { error } = await supabase.auth.signOut();
       if (error) throw error;
-      currentUser = null;
-      portfolio = null;
-      editorPanel.hidden = true;
-      authPanel.hidden = false;
-      portfolioForm.reset();
-      renderProjects([]);
-      setStatus("You are signed out.");
+      resetToSignedOut();
     } catch (error) {
       setStatus(error.message || "Could not sign out. Please try again.", true);
     } finally {
@@ -312,15 +389,20 @@ if (SUPABASE_URL.includes("YOUR_PROJECT_ID") || SUPABASE_PUBLIC_KEY.includes("YO
     }
   });
 
-  if (recoveryRequested) {
+  if (urlAuthError) {
+    clearAuthUrlParams();
+    setStatus(urlAuthError, true);
+  } else if (recoveryRequested) {
     showRecoveryForm();
-  } else supabase.auth.getSession().then(({ data, error }) => {
-    if (error) throw error;
-    if (data.session) return openWorkspace(data.session.user);
-    setStatus("Sign up with email confirmation or sign in to manage your portfolio.");
-  }).catch((error) => {
-    authPanel.hidden = false;
-    editorPanel.hidden = true;
-    setStatus(error.message || "Could not initialize your account session.", true);
-  });
+  } else {
+    supabase.auth.getSession().then(({ data, error }) => {
+      if (error) throw error;
+      if (data.session && data.session.user) return openWorkspace(data.session.user);
+      setStatus("Sign up with email confirmation or sign in to manage your portfolio.");
+    }).catch((error) => {
+      authPanel.hidden = false;
+      editorPanel.hidden = true;
+      setStatus(error.message || "Could not initialize your account session.", true);
+    });
+  }
 }

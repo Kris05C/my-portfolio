@@ -47,10 +47,13 @@ const renderProject = (project) => {
   return card;
 };
 
+const allowedThemes = new Set(["aurora", "ember", "mono"]);
+const uuidPattern = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
 const renderPortfolio = (row) => {
   document.title = `${row.name} — Portfolio`;
   document.querySelector('meta[name="description"]').content = `${row.name}: ${row.headline}`;
-  document.body.classList.add(`theme-${row.theme}`);
+  if (allowedThemes.has(row.theme)) document.body.classList.add(`theme-${row.theme}`);
   document.querySelector("#public-name").textContent = row.name;
   document.querySelector("#public-headline").textContent = row.headline;
   document.querySelector("#public-bio").textContent = row.bio;
@@ -68,21 +71,38 @@ const renderPortfolio = (row) => {
   content.hidden = false;
 };
 
-const portfolioId = new URLSearchParams(window.location.search).get("id");
+const supabaseUrl = String(SUPABASE_URL || "").trim();
+const supabaseKey = String(SUPABASE_PUBLIC_KEY || "").trim();
+const hasValidSupabaseUrl = (() => {
+  try {
+    const parsed = new URL(supabaseUrl);
+    return (parsed.protocol === "https:" || parsed.hostname === "localhost" || parsed.hostname === "127.0.0.1") && !supabaseUrl.includes("YOUR_PROJECT_ID");
+  } catch {
+    return false;
+  }
+})();
+
+const portfolioId = (new URLSearchParams(window.location.search).get("id") || "").trim();
 if (!portfolioId) {
   showUnavailable("This portfolio link is missing its ID. Ask the owner for the correct published link.");
-} else if (SUPABASE_URL.includes("YOUR_PROJECT_ID") || SUPABASE_PUBLIC_KEY.includes("YOUR_SUPABASE")) {
+} else if (!uuidPattern.test(portfolioId)) {
+  showUnavailable("This portfolio link is invalid. Ask the owner for the correct published link.");
+} else if (!hasValidSupabaseUrl || !supabaseKey || supabaseKey.includes("YOUR_SUPABASE")) {
   showUnavailable("The portfolio service has not been connected yet.");
 } else {
-  const supabase = createClient(SUPABASE_URL, SUPABASE_PUBLIC_KEY);
-  supabase.from("portfolios").select("id,name,headline,bio,location,website_url,theme,projects,published")
-    .eq("id", portfolioId)
-    .eq("published", true)
-    .maybeSingle()
-    .then(({ data, error }) => {
-      if (error) throw error;
-      if (!data) return showUnavailable("This portfolio is private, unpublished, or the link is incorrect.");
-      renderPortfolio(data);
-    })
-    .catch(() => showUnavailable("We couldn't load this portfolio right now. Please try again later."));
+  try {
+    const supabase = createClient(supabaseUrl, supabaseKey);
+    supabase.from("portfolios").select("id,name,headline,bio,location,website_url,theme,projects,published")
+      .eq("id", portfolioId)
+      .eq("published", true)
+      .maybeSingle()
+      .then(({ data, error }) => {
+        if (error) throw error;
+        if (!data) return showUnavailable("This portfolio is private, unpublished, or the link is incorrect.");
+        renderPortfolio(data);
+      })
+      .catch(() => showUnavailable("We couldn't load this portfolio right now. Please try again later."));
+  } catch {
+    showUnavailable("The portfolio service could not be initialized.");
+  }
 }
