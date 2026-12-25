@@ -45,7 +45,7 @@ export function GitHubSection() {
     <section
       id="github"
       aria-labelledby="github-heading"
-      className="relative py-24 sm:py-28"
+      className="relative py-16 sm:py-24"
     >
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
@@ -144,7 +144,7 @@ export function GitHubSection() {
                 </div>
               </div>
 
-              <div className="flex flex-wrap gap-3">
+              <div className="grid grid-cols-2 sm:flex sm:flex-wrap gap-3 w-full sm:w-auto">
                 <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-4 py-2 text-center">
                   <p className="font-mono text-[10px] uppercase text-[var(--text-muted)]">
                     Public Repos

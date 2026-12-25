@@ -1,5 +1,6 @@
 import { useEffect } from 'react'
 import { useLocation } from 'react-router-dom'
+import { useDocumentMeta } from '../hooks/useDocumentMeta'
 import { HeroSection } from '../components/hero/HeroSection'
 import { AboutSection } from '../components/about/AboutSection'
 import { SkillsSection } from '../components/skills/SkillsSection'
@@ -19,6 +20,13 @@ const SECTION_IDS = ['home', 'about', 'skills', 'projects', 'journey', 'github',
 
 export function HomePage({ theme, onActiveSectionChange }: HomePageProps) {
   const location = useLocation()
+
+  useDocumentMeta({
+    title: 'Krishna Chaurasiya | Developer & AI Enthusiast',
+    description:
+      'Portfolio of Krishna Chaurasiya — B.Tech CSE student at AKTU (RR Group of Institutions, Lucknow), Full-Stack Developer, AI Enthusiast, and Product Builder.',
+    path: '/',
+  })
 
   useEffect(() => {
     const state = location.state as { scrollTo?: string } | null

@@ -63,9 +63,9 @@ export function JourneyEducationFocusSection() {
       ref={sectionRef}
       id="journey"
       aria-labelledby="journey-heading"
-      className="relative py-24 sm:py-32"
+      className="relative py-16 sm:py-24 lg:py-28"
     >
-      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 space-y-24">
+      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 space-y-16 sm:space-y-24">
         {/* Development Journey */}
         <div>
           <div className="max-w-2xl">
@@ -87,7 +87,7 @@ export function JourneyEducationFocusSection() {
             </p>
           </div>
 
-          <div className="journey-list relative mt-12 pl-7 sm:pl-10">
+          <div className="journey-list relative mt-10 sm:mt-12 pl-7 sm:pl-10">
             <div
               aria-hidden="true"
               className="absolute top-2 bottom-2 left-2.5 sm:left-3.5 w-[2px] bg-[var(--border-subtle)]"

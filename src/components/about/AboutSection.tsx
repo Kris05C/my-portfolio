@@ -64,7 +64,7 @@ export function AboutSection() {
       ref={sectionRef}
       id="about"
       aria-labelledby="about-heading"
-      className="relative py-24 sm:py-32"
+      className="relative py-16 sm:py-24 lg:py-28"
     >
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="about-reveal max-w-3xl">

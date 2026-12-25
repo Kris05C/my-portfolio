@@ -1,7 +1,13 @@
 import { ArrowLeft } from 'lucide-react'
 import { Link } from 'react-router-dom'
+import { useDocumentMeta } from '../hooks/useDocumentMeta'
 
 export function NotFoundPage() {
+  useDocumentMeta({
+    title: '404 Page Not Found — Krishna Chaurasiya',
+    description: 'The requested portfolio route could not be found.',
+    path: '/404',
+  })
   return (
     <main className="mx-auto flex min-h-[76vh] max-w-2xl flex-col items-center justify-center px-4 pt-24 text-center">
       <div className="rounded-2xl border border-sky-400/30 bg-sky-500/10 px-4 py-1.5 font-mono text-xs uppercase tracking-widest text-sky-400">

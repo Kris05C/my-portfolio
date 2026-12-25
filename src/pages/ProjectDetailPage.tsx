@@ -10,12 +10,23 @@ import {
 } from 'lucide-react'
 import { Link, useParams } from 'react-router-dom'
 import { projectsData } from '../data/projects'
+import { useDocumentMeta } from '../hooks/useDocumentMeta'
 import { ProjectPreviewArt } from '../components/projects/ProjectPreviewArt'
 import { TiltCard3D } from '../components/animations/TiltCard3D'
 
 export function ProjectDetailPage() {
   const { slug } = useParams<{ slug: string }>()
   const project = projectsData.find((p) => p.slug === slug)
+
+  useDocumentMeta({
+    title: project
+      ? `${project.title} — Krishna Chaurasiya`
+      : 'Project Not Found — Krishna Chaurasiya',
+    description: project
+      ? `${project.subtitle}. ${project.summary}`
+      : 'Requested project page was not found on Krishna Chaurasiya’s portfolio.',
+    path: project ? `/projects/${project.slug}` : '/projects',
+  })
 
   useEffect(() => {
     window.scrollTo({ top: 0 })

@@ -4,8 +4,15 @@ import { Link } from 'react-router-dom'
 import { siteConfig } from '../config/siteConfig'
 import { projectsData } from '../data/projects'
 import { skillsData } from '../data/skills'
+import { useDocumentMeta } from '../hooks/useDocumentMeta'
 
 export function ResumePage() {
+  useDocumentMeta({
+    title: 'Resume — Krishna Chaurasiya | Developer & AI Enthusiast',
+    description:
+      'Printable academic and technical resume of Krishna Chaurasiya (B.Tech CSE at AKTU, Full-Stack Developer & AI Enthusiast).',
+    path: '/resume',
+  })
   useEffect(() => {
     window.scrollTo({ top: 0 })
   }, [])

@@ -106,7 +106,7 @@ export function HeroSection({ theme }: HeroSectionProps) {
               </p>
               <h1
                 id="hero-heading"
-                className="font-display text-4xl font-bold leading-[1.06] text-[var(--text-primary)] sm:text-5xl lg:text-6xl"
+                className="font-display text-[2.1rem] font-bold leading-[1.08] text-[var(--text-primary)] sm:text-5xl lg:text-6xl"
               >
                 Building the Future,{' '}
                 <span className="bg-gradient-to-r from-sky-400 via-blue-500 to-violet-500 bg-clip-text text-transparent">
@@ -153,24 +153,24 @@ export function HeroSection({ theme }: HeroSectionProps) {
               initial={reduced ? false : { opacity: 0, y: 16 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.6, delay: 0.3 }}
-              className="flex flex-wrap items-center gap-3.5 pt-2"
+              className="flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center gap-3 pt-2"
             >
-              <MagneticButton>
+              <MagneticButton className="w-full sm:w-auto">
                 <button
                   type="button"
                   onClick={() => scrollTo('projects')}
-                  className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-sky-500 via-blue-600 to-violet-600 px-5 py-3 text-sm font-semibold text-white shadow-[0_12px_32px_rgba(37,99,235,0.35)] transition hover:brightness-110"
+                  className="inline-flex w-full sm:w-auto min-h-[44px] items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-sky-500 via-blue-600 to-violet-600 px-5 py-3 text-sm font-semibold text-white shadow-[0_12px_32px_rgba(37,99,235,0.35)] transition hover:brightness-110"
                 >
                   Explore My Work
                   <ArrowDown className="h-4 w-4" />
                 </button>
               </MagneticButton>
 
-              <MagneticButton>
+              <MagneticButton className="w-full sm:w-auto">
                 <button
                   type="button"
                   onClick={() => scrollTo('contact')}
-                  className="inline-flex items-center gap-2 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-card)] px-5 py-3 text-sm font-semibold text-[var(--text-primary)] backdrop-blur-md transition hover:border-sky-400/50"
+                  className="inline-flex w-full sm:w-auto min-h-[44px] items-center justify-center gap-2 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-card)] px-5 py-3 text-sm font-semibold text-[var(--text-primary)] backdrop-blur-md transition hover:border-sky-400/50"
                 >
                   Let&apos;s Connect
                   <ChevronRight className="h-4 w-4 text-sky-400" />
@@ -179,7 +179,7 @@ export function HeroSection({ theme }: HeroSectionProps) {
 
               <Link
                 to="/resume"
-                className="inline-flex items-center gap-2 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-4 py-3 text-sm font-medium text-[var(--text-secondary)] transition hover:border-sky-400/40 hover:text-[var(--text-primary)]"
+                className="inline-flex w-full sm:w-auto min-h-[44px] items-center justify-center gap-2 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-4 py-3 text-sm font-medium text-[var(--text-secondary)] transition hover:border-sky-400/40 hover:text-[var(--text-primary)]"
               >
                 <FileText className="h-4 w-4 text-sky-400" />
                 Resume

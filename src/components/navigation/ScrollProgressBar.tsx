@@ -42,7 +42,7 @@ export function ScrollProgressBar() {
           type="button"
           onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
           aria-label="Back to top"
-          className="fixed bottom-6 left-6 z-40 inline-flex h-11 w-11 items-center justify-center rounded-full glass-surface text-[var(--text-primary)] shadow-lg transition hover:-translate-y-0.5 hover:border-sky-400/50 no-print"
+          className="fixed bottom-[max(1rem,env(safe-area-inset-bottom))] left-4 sm:left-6 z-40 inline-flex h-11 w-11 items-center justify-center rounded-full glass-surface text-[var(--text-primary)] shadow-lg transition hover:-translate-y-0.5 hover:border-sky-400/50 no-print"
         >
           <ArrowUp className="h-4 w-4" />
         </button>

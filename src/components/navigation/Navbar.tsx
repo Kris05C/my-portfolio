@@ -56,10 +56,10 @@ export function Navbar({ theme, onToggleTheme, activeSection }: NavbarProps) {
 
   return (
     <header
-      className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 no-print ${
+      className={`fixed top-0 left-0 right-0 z-50 pt-[env(safe-area-inset-top)] transition-all duration-300 no-print ${
         scrolled
-          ? 'py-3'
-          : 'py-4 bg-transparent'
+          ? 'py-2.5 sm:py-3'
+          : 'py-3 sm:py-4 bg-transparent'
       }`}
     >
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
@@ -197,7 +197,7 @@ export function Navbar({ theme, onToggleTheme, activeSection }: NavbarProps) {
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -12 }}
             transition={{ duration: 0.2 }}
-            className="mx-4 mt-2 rounded-2xl glass-surface p-4 shadow-2xl lg:hidden"
+            className="mx-4 mt-2 max-h-[calc(100dvh-5.5rem)] overflow-y-auto overscroll-contain rounded-2xl glass-surface p-4 shadow-2xl lg:hidden"
           >
             <nav className="flex flex-col gap-1" aria-label="Mobile navigation">
               {NAV_ITEMS.map((item) => (
@@ -205,7 +205,7 @@ export function Navbar({ theme, onToggleTheme, activeSection }: NavbarProps) {
                   key={item.id}
                   type="button"
                   onClick={() => handleSectionNav(item.id)}
-                  className={`flex items-center justify-between rounded-xl px-3.5 py-2.5 text-left text-sm font-medium transition ${
+                  className={`flex min-h-[44px] items-center justify-between rounded-xl px-3.5 py-2.5 text-left text-sm font-medium transition ${
                     activeSection === item.id && location.pathname === '/'
                       ? 'bg-sky-500/15 text-sky-400'
                       : 'text-[var(--text-secondary)] hover:bg-slate-500/10'

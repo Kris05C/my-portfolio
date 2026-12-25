@@ -63,7 +63,7 @@ export function TiltCard3D({
         transition: 'transform 220ms cubic-bezier(0.22, 1, 0.36, 1)',
         transformStyle: 'preserve-3d',
       }}
-      className={`relative ${className}`}
+      className={`relative active:scale-[0.988] sm:active:scale-100 ${className}`}
     >
       {glare && !reduced && (
         <div
