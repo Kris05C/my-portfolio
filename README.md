@@ -1,37 +1,96 @@
-# Krishna Chaurasiya — portfolio
+# Krishna Chaurasiya — 3D Developer Portfolio
 
-A futuristic dark, single-page personal portfolio built with plain HTML, CSS, and JavaScript. No build system, framework, or dependency installation is required. The portrait is served locally from `assets/profile.jpg`; the site links to Krishna's public GitHub repositories and social profiles.
+A production-quality, interactive 3D developer portfolio for **Krishna Chaurasiya** (`developer • learner • builder`), built with **Vite, React 19, TypeScript, Tailwind CSS v4, Three.js / React Three Fiber, GSAP, Motion, and Lenis**.
 
-The page includes a skippable, short preloader, responsive navigation and scroll indicator, a lightweight canvas particle field, project detail dialogs, learning/skills sections, and an accessible contact form. The contact form validates in the browser and hands a prefilled message to the visitor's email application using `mailto:`; it does not transmit or store messages. GitHub activity and testimonials are clearly marked as unavailable rather than showing invented data.
+Every project, academic credential, social link, and technical capability in this portfolio is strictly grounded in verified public records (`github.com/Kris05C`, `linkedin.com/in/krishna-chaurasiya-2a2540383`) and explicit configuration—with clear separation between active GitHub repositories and early-stage concepts.
 
-The page respects reduced-motion preferences, provides keyboard focus states and skip navigation, reserves the portrait's dimensions to prevent layout shift, and remains usable without JavaScript (the preloader and custom interactions are progressive enhancements). Social profile icons and highlighted headings use subtle motion, while the platform connection animation is disabled for visitors who prefer reduced motion. A separate creator studio provides verified-email signup, private drafts, and publishable portfolio pages backed by Supabase.
+---
 
-## Preview locally
+## Tech Stack
 
-Open `index.html` in a browser, or serve this folder with a static file server. For example:
+- **Core:** Vite, React 19, TypeScript, React Router 7
+- **Styling:** Tailwind CSS v4, CSS custom properties (Dark default + Light theme)
+- **3D & Spatial Visuals:** Three.js, React Three Fiber (`@react-three/fiber`), Drei (`@react-three/drei`)
+- **Motion & Scroll:** Motion (`motion/react`), GSAP + ScrollTrigger, Lenis smooth scroll
+- **Icons:** Lucide React
+- **Integrations:** GitHub Public REST API (`api.github.com/users/Kris05C`), configurable contact endpoint or `mailto:` handoff
 
-```powershell
-python -m http.server 8000 --directory C:\Portfolio
+---
+
+## Folder Structure
+
+```text
+c:\Portfolio
+├── public/
+│   ├── favicon/favicon.svg
+│   ├── images/profile.jpg
+│   ├── robots.txt
+│   └── sitemap.xml
+├── src/
+│   ├── components/
+│   │   ├── animations/    # Preloader, TiltCard3D, MagneticButton, CursorSpotlight
+│   │   ├── common/        # Footer, ErrorBoundary, Toast
+│   │   ├── contact/       # ContactSection (validated form + honeypot + socials)
+│   │   ├── github/        # Live GitHub REST API integration + caching
+│   │   ├── hero/          # HeroSection + lazy-loaded HeroScene3D (R3F)
+│   │   ├── linkedin/      # LinkedIn editorial profile card
+│   │   ├── navigation/    # Sticky Navbar + ScrollProgressBar
+│   │   ├── projects/      # Filterable showcase, conceptual previews, ProjectModal
+│   │   ├── sections/      # Journey (GSAP spine), Education, Current Focus
+│   │   └── skills/        # Categorized skills + interactive SkillsOrbit3D
+│   ├── config/            # siteConfig.ts (centralized verified links & bio)
+│   ├── data/              # projects.ts, skills.ts, journey.ts
+│   ├── hooks/             # useTheme, useReducedMotion, useLenisGsap
+│   ├── pages/             # HomePage, ProjectDetailPage, ResumePage, NotFoundPage
+│   ├── services/          # githubService.ts, contactService.ts
+│   ├── styles/            # index.css
+│   └── types/             # portfolio.ts
+├── .env.example
+├── index.html
+├── package.json
+├── tsconfig.json
+├── vercel.json
+└── vite.config.ts
 ```
 
-Then visit `http://localhost:8000`. Google Fonts load from the web; system fallback fonts are used offline.
+---
 
-## Enable the portfolio creator
+## Local Development
 
-1. Create a Supabase project at [supabase.com/dashboard](https://supabase.com/dashboard). Keep its database password private.
-2. In the new project's **SQL Editor**, paste and run [`supabase-schema.sql`](./supabase-schema.sql). It creates the portfolio table and owner/public row-level security policies.
-3. In **Project Settings → API Keys** (or **Connect**), copy the **Project URL** and the **publishable key** (or legacy `anon` key). Put those values in [`supabase-config.js`](./supabase-config.js). This key is intentionally public in a browser app; **never** use a `service_role` or secret key here.
-4. In **Authentication → URL Configuration**, set the Site URL to your Vercel production URL and allow the exact production `/studio.html` URL plus `http://localhost:8000/studio.html` for local tests. Keep email confirmation enabled.
-5. Test signup and confirmation locally using the preview command below, then deploy. In Vercel, set **Root Directory** to the folder containing `index.html`, use **Other**, leave the build command empty, and set output to `.`. No build/install command is needed. A project may require an SMTP provider for reliable production confirmation email; configure it in Supabase Auth rather than exposing SMTP credentials in this repository.
+```powershell
+npm install
+npm run dev
+```
 
-The studio stores creator profile and project details in your Supabase project's `portfolios` table. Draft rows are visible only to their signed-in owner. Published pages are public, so users must only add information they consent to share. Supabase Auth stores credentials; this site never sees or stores users' passwords itself. The database RLS policies are essential—do not disable RLS or add permissive policies.
+Run type-checking and a production build:
 
-The supplied static app is a functional MVP, not a fully operated commercial SaaS: it has no billing, custom domains, uploaded images, moderation, analytics, or service-level guarantees. Review privacy, terms, support, backups, and your Supabase region/retention settings before inviting real users.
+```powershell
+npm run typecheck
+npm run build
+npm run preview
+```
 
-After assigning a domain, update the Open Graph image URL in `index.html` to use that domain if you want link previews to show the portrait.
+---
 
-## Privacy and deployment safety
+## Environment Variables (`.env.example`)
 
-This is a static public website: anything included in its HTML, CSS, JavaScript, or assets can be viewed and downloaded by visitors. Only publish information and images you are comfortable making public. The contact form opens the visitor's email application and does not send or store submissions on this site.
+Copy `.env.example` to `.env.local` if you want to customize links or add a verified contact endpoint:
 
-The personal portfolio works without a database; the creator studio requires the Supabase project configured above. Never put passwords, service-role keys, private certificates, or `.env` files in this folder; browser-side code and Vercel static assets cannot keep secrets private. The Supabase publishable/anon key in `supabase-config.js` is designed to be public and is safe only when RLS is enabled and correctly configured. `.gitignore` excludes common local secret and Vercel development files to reduce accidental uploads, but does not replace checking the files selected for deployment. If a secret credential was ever committed or deployed, revoke and rotate it.
+- `VITE_GITHUB_USERNAME` (default: `Kris05C`)
+- `VITE_LINKEDIN_URL`
+- `VITE_INSTAGRAM_URL`
+- `VITE_X_URL`
+- `VITE_CONTACT_EMAIL`
+- `VITE_PORTFOLIO_URL`
+- `VITE_CONTACT_ENDPOINT` *(optional — leave blank to use direct email-app handoff without fake delivery states)*
+
+> **Security:** Never place secret API keys or service-role tokens in `VITE_*` variables.
+
+---
+
+## Deploying to Vercel
+
+1. Push the repository to GitHub (`Kris05C/my-portfolio`).
+2. Import the project in **Vercel** (`Framework Preset: Vite`, `Build Command: npm run build`, `Output Directory: dist`).
+3. `vercel.json` is preconfigured with SPA rewrites (`/* -> /index.html`) and strict security headers (`CSP`, `Referrer-Policy`, `X-Content-Type-Options`, `X-Frame-Options`).
+4. Add any optional `VITE_*` environment variables in Vercel Project Settings, deploy, and test the live routes (`/`, `/projects/genzn`, `/resume`, and 404 handling).
