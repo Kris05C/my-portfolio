@@ -8,7 +8,7 @@ export const projectsData: ProjectItem[] = [
     subtitle: 'Multi-Tenant Education Management SaaS Platform',
     category: ['SaaS', 'Web Development'],
     kind: 'repository',
-    status: 'Repository Active · In Development',
+    status: 'Live SaaS Deployment · Active Repo',
     summary:
       'An academic and institution management platform built to help colleges, schools, and coaching institutes manage notices, exams, attendance, and student results digitally through isolated tenant portals.',
     problem:
@@ -33,10 +33,8 @@ export const projectsData: ProjectItem[] = [
       'Retained dependency-free Java 17 local console and embedded web server mode',
     ],
     repoUrl: 'https://github.com/Kris05C/GenZn',
-    configuredDeploymentUrl: 'https://paperpulse-teal.vercel.app',
-    deploymentVerified: false,
-    deploymentNote:
-      'Configured deployment URL in repository metadata currently returns 404; full codebase and architecture docs (63 files) are public on GitHub.',
+    configuredDeploymentUrl: 'https://genzn.vercel.app',
+    deploymentVerified: true,
     previewTheme: 'cyan',
     previewLabel: 'Conceptual Architecture Preview · Multi-Tenant Portals',
     accentMetrics: [
@@ -52,7 +50,7 @@ export const projectsData: ProjectItem[] = [
     subtitle: 'AI Learning & Technology Courses Platform',
     category: ['SaaS', 'AI Projects', 'Web Development'],
     kind: 'repository',
-    status: 'Repository Active · In Development',
+    status: 'Live Web App · Active Repo',
     summary:
       'A technology-learning and AI subscription platform built with Next.js 15, TypeScript, Prisma, and PostgreSQL — featuring a course catalog, curriculum management, AI chat quota metering, and Razorpay billing workflows.',
     problem:
@@ -77,10 +75,8 @@ export const projectsData: ProjectItem[] = [
       'Admin console for users, plans, orders, refund reviews, support tickets, and audit logs',
     ],
     repoUrl: 'https://github.com/Kris05C/FI',
-    configuredDeploymentUrl: 'https://fi-fixr2.vercel.app',
-    deploymentVerified: false,
-    deploymentNote:
-      'Configured deployment URL in repository metadata currently returns 404; full Next.js/Prisma source (149 files) is public on GitHub.',
+    configuredDeploymentUrl: 'https://fi-rho-six.vercel.app',
+    deploymentVerified: true,
     previewTheme: 'violet',
     previewLabel: 'Conceptual Architecture Preview · Learning & AI Console',
     accentMetrics: [

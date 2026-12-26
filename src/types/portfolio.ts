@@ -24,6 +24,8 @@ export type ProjectCategory =
   | 'Business Technology'
 
 export type ProjectStatus =
+  | 'Live SaaS Deployment · Active Repo'
+  | 'Live Web App · Active Repo'
   | 'Repository Active · In Development'
   | 'Frontend Prototype'
   | 'Active Exploration · Private Concept'

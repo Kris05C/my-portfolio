@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://krishna-chaurasiya.vercel.app/sitemap.xml
+Sitemap: https://my-work-murex.vercel.app/sitemap.xml

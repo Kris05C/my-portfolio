@@ -41,7 +41,7 @@ export const siteConfig = {
     email: env.VITE_CONTACT_EMAIL || 'chaurasiyakrishn05@gmail.com',
     endpoint: env.VITE_CONTACT_ENDPOINT || '',
     web3FormsKey: env.VITE_WEB3FORMS_ACCESS_KEY || '',
-    portfolioUrl: env.VITE_PORTFOLIO_URL || 'https://krishna-chaurasiya.vercel.app',
+    portfolioUrl: env.VITE_PORTFOLIO_URL || 'https://my-work-murex.vercel.app',
   },
   github: {
     username: env.VITE_GITHUB_USERNAME || 'Kris05C',

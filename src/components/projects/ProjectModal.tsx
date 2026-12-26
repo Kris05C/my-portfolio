@@ -156,6 +156,17 @@ export function ProjectModal({ project, onClose }: ProjectModalProps) {
             {/* Footer links */}
             <div className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-[var(--border-subtle)] pt-5">
               <div className="flex flex-wrap items-center gap-3">
+                {project.deploymentVerified && project.configuredDeploymentUrl && (
+                  <a
+                    href={project.configuredDeploymentUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-600 px-4 py-2.5 text-xs font-semibold text-white transition hover:brightness-110"
+                  >
+                    Visit Live Site
+                    <ExternalLink className="h-3.5 w-3.5" />
+                  </a>
+                )}
                 {project.repoUrl ? (
                   <a
                     href={project.repoUrl}

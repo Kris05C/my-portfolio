@@ -3,6 +3,7 @@ import {
   AlertTriangle,
   ArrowLeft,
   CheckCircle2,
+  ExternalLink,
   Github,
   Layers,
   Lightbulb,
@@ -156,6 +157,18 @@ export function ProjectDetailPage() {
                 <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-400" />
                 <span>{project.deploymentNote}</span>
               </div>
+            )}
+
+            {project.deploymentVerified && project.configuredDeploymentUrl && (
+              <a
+                href={project.configuredDeploymentUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-600 px-5 py-3 text-sm font-semibold text-white transition hover:brightness-110"
+              >
+                Visit Live Site
+                <ExternalLink className="h-4 w-4" />
+              </a>
             )}
 
             {project.repoUrl ? (

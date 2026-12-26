@@ -99,22 +99,35 @@ export function ProjectsSection() {
               </Link>
             </div>
 
-            {project.repoUrl ? (
-              <a
-                href={project.repoUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-1.5 text-xs font-semibold text-[var(--text-primary)] transition hover:text-sky-400"
-              >
-                <Github className="h-4 w-4" />
-                Repo
-                <ArrowUpRight className="h-3.5 w-3.5" />
-              </a>
-            ) : (
-              <span className="font-mono text-[10px] uppercase text-[var(--text-muted)]">
-                Private / Concept
-              </span>
-            )}
+            <div className="flex items-center gap-3">
+              {project.deploymentVerified && project.configuredDeploymentUrl && (
+                <a
+                  href={project.configuredDeploymentUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1 text-xs font-semibold text-emerald-400 transition hover:text-emerald-300"
+                >
+                  Live
+                  <ArrowUpRight className="h-3.5 w-3.5" />
+                </a>
+              )}
+              {project.repoUrl ? (
+                <a
+                  href={project.repoUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1.5 text-xs font-semibold text-[var(--text-primary)] transition hover:text-sky-400"
+                >
+                  <Github className="h-4 w-4" />
+                  Repo
+                  <ArrowUpRight className="h-3.5 w-3.5" />
+                </a>
+              ) : (
+                <span className="font-mono text-[10px] uppercase text-[var(--text-muted)]">
+                  Private / Concept
+                </span>
+              )}
+            </div>
           </div>
         </div>
       </TiltCard3D>

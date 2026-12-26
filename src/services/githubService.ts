@@ -1,7 +1,7 @@
 import { siteConfig } from '../config/siteConfig'
 import type { GitHubRepo, GitHubUser } from '../types/portfolio'
 
-const CACHE_KEY = `kc_github_cache_${siteConfig.github.username}_v1`
+const CACHE_KEY = `kc_github_cache_${siteConfig.github.username}_v2`
 const CACHE_TTL_MS = 1000 * 60 * 20 // 20 minutes
 
 export interface GitHubBundle {
@@ -33,7 +33,7 @@ const VERIFIED_FALLBACK: GitHubBundle = {
       name: 'FI',
       full_name: 'Kris05C/FI',
       html_url: 'https://github.com/Kris05C/FI',
-      homepage: 'https://fi-fixr2.vercel.app',
+      homepage: 'https://fi-rho-six.vercel.app/',
       description: 'Learning And Innovative Platform',
       language: 'TypeScript',
       stargazers_count: 1,
@@ -47,7 +47,7 @@ const VERIFIED_FALLBACK: GitHubBundle = {
       name: 'my-portfolio',
       full_name: 'Kris05C/my-portfolio',
       html_url: 'https://github.com/Kris05C/my-portfolio',
-      homepage: null,
+      homepage: 'https://my-work-murex.vercel.app',
       description:
         'My personal developer portfolio featuring projects, skills, and professional experience.',
       language: 'HTML',
@@ -62,7 +62,7 @@ const VERIFIED_FALLBACK: GitHubBundle = {
       name: 'GenZn',
       full_name: 'Kris05C/GenZn',
       html_url: 'https://github.com/Kris05C/GenZn',
-      homepage: 'https://paperpulse-teal.vercel.app',
+      homepage: 'https://genzn.vercel.app/',
       description: 'Smart Workflow Project',
       language: 'Java',
       stargazers_count: 0,
