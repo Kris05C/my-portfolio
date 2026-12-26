@@ -17,12 +17,16 @@ export function useTheme() {
 
   useEffect(() => {
     const root = document.documentElement
+    const themeMeta = document.querySelector('meta[name="theme-color"]')
+
     if (theme === 'dark') {
       root.classList.add('dark')
       root.style.colorScheme = 'dark'
+      if (themeMeta) themeMeta.setAttribute('content', '#05070e')
     } else {
       root.classList.remove('dark')
       root.style.colorScheme = 'light'
+      if (themeMeta) themeMeta.setAttribute('content', '#f6f8fc')
     }
     try {
       localStorage.setItem(THEME_STORAGE_KEY, theme)

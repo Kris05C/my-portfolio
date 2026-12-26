@@ -9,10 +9,9 @@ export interface ContactPayload {
 }
 
 export interface ContactResult {
-  mode: 'api' | 'mailto'
   delivered: boolean
+  provider?: string
   message: string
-  mailtoHref?: string
 }
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/
@@ -38,9 +37,9 @@ export function validateContactPayload(payload: ContactPayload): string | null {
 }
 
 export function buildMailtoHref(payload: ContactPayload): string {
-  const name = sanitizeText(payload.name, 100)
+  const name = sanitizeText(payload.name, 100) || 'Visitor'
   const email = sanitizeText(payload.email, 254)
-  const subject = sanitizeText(payload.subject, 160)
+  const subject = sanitizeText(payload.subject, 160) || 'Portfolio Inquiry'
   const message = sanitizeText(payload.message, 3000)
   const body = `Hi Krishna,\n\n${message}\n\n---\nFrom: ${name}\nReply-to: ${email}`
   return `mailto:${siteConfig.contact.email}?subject=${encodeURIComponent(
@@ -61,13 +60,14 @@ export async function submitContactMessage(
     email: sanitizeText(rawPayload.email, 254),
     subject: sanitizeText(rawPayload.subject, 160),
     message: sanitizeText(rawPayload.message, 3000),
+    website: rawPayload.website || '',
   }
 
-  const endpoint = siteConfig.contact.endpoint.trim()
+  const endpoint = siteConfig.contact.endpoint.trim() || '/api/contact'
 
-  // Only attempt HTTP delivery if an explicit verified endpoint is configured via VITE_CONTACT_ENDPOINT
-  if (endpoint) {
-    const response = await fetch(endpoint, {
+  let response: Response
+  try {
+    response = await fetch(endpoint, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
@@ -75,27 +75,29 @@ export async function submitContactMessage(
       },
       body: JSON.stringify(clean),
     })
-
-    if (!response.ok) {
-      throw new Error(
-        `Email service returned HTTP ${response.status}. You can use your email app directly instead.`
-      )
-    }
-
-    return {
-      mode: 'api',
-      delivered: true,
-      message: 'Your message was delivered via the configured email service.',
-    }
+  } catch {
+    throw new Error(
+      `Could not reach the delivery service (${endpoint}). Please check your connection or email ${siteConfig.contact.email} directly.`
+    )
   }
 
-  // Honest mailto handoff when no server-side form endpoint is configured
-  const mailtoHref = buildMailtoHref(clean)
+  let data: { ok?: boolean; error?: string; message?: string; provider?: string } = {}
+  try {
+    data = (await response.json()) as typeof data
+  } catch {
+    // Non-JSON response
+  }
+
+  if (!response.ok || data.ok === false) {
+    throw new Error(
+      data.error ||
+        `Email service responded with HTTP ${response.status}. You can still copy my email or use your email app manually.`
+    )
+  }
+
   return {
-    mode: 'mailto',
-    delivered: false,
-    mailtoHref,
-    message:
-      'No form backend is configured on this static deployment yet — opening your default email app with your pre-filled message.',
+    delivered: true,
+    provider: data.provider,
+    message: data.message || 'Your message was sent directly to Krishna’s inbox.',
   }
 }

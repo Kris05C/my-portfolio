@@ -1,4 +1,4 @@
-import { Suspense, lazy, useState } from 'react'
+import { Suspense, lazy, useEffect, useRef, useState } from 'react'
 import { motion } from 'motion/react'
 import {
   Atom,
@@ -13,6 +13,7 @@ import {
   FileCode2,
   GitBranch,
   Globe,
+  Hand,
   Layout,
   MessageSquareCode,
   Palette,
@@ -27,6 +28,7 @@ import {
   Zap,
 } from 'lucide-react'
 import { skillsData } from '../../data/skills'
+import { useDeviceCapabilities } from '../../hooks/useDeviceCapabilities'
 import { useReducedMotion } from '../../hooks/useReducedMotion'
 import type { ThemeMode } from '../../hooks/useTheme'
 import type { SkillCategory, SkillLevel } from '../../types/portfolio'
@@ -80,7 +82,30 @@ const LEVEL_STYLES: Record<SkillLevel, string> = {
 
 export function SkillsSection({ theme }: { theme: ThemeMode }) {
   const [selectedCategory, setSelectedCategory] = useState<'All' | SkillCategory>('All')
+  const [touchInteractive, setTouchInteractive] = useState(false)
+  const [orbitInView, setOrbitInView] = useState(false)
+  const orbitRef = useRef<HTMLDivElement>(null)
   const reduced = useReducedMotion()
+  const { isTouch, isMobileViewport, isLowPower, supportsWebGL } =
+    useDeviceCapabilities()
+
+  useEffect(() => {
+    const el = orbitRef.current
+    if (!el || !('IntersectionObserver' in window)) {
+      setOrbitInView(true)
+      return
+    }
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries[0]) setOrbitInView(entries[0].isIntersecting)
+      },
+      { rootMargin: '120px 0px', threshold: 0.01 }
+    )
+    observer.observe(el)
+    return () => observer.disconnect()
+  }, [])
+
+  const allowOrbitDrag = !isTouch || touchInteractive
 
   const visibleSkills =
     selectedCategory === 'All'
@@ -130,11 +155,28 @@ export function SkillsSection({ theme }: { theme: ThemeMode }) {
 
           {/* Interactive 3D Skill Constellation */}
           <div className="lg:col-span-5">
-            <div className="card-surface relative h-64 sm:h-72 overflow-hidden rounded-3xl">
+            <div
+              ref={orbitRef}
+              className="card-surface relative h-64 sm:h-72 overflow-hidden rounded-3xl"
+            >
               <div className="pointer-events-none absolute top-3.5 left-4 z-10 flex items-center gap-2 rounded-full border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-3 py-1 font-mono text-[10px] uppercase tracking-wider text-[var(--text-secondary)]">
-                Interactive 3D Tech Orbit · Drag to rotate
+                {allowOrbitDrag
+                  ? 'Interactive 3D Tech Orbit · Drag to rotate'
+                  : '3D Tech Orbit · Auto-rotating'}
               </div>
-              {!reduced ? (
+
+              {isTouch && !reduced && supportsWebGL && (
+                <button
+                  type="button"
+                  onClick={() => setTouchInteractive((prev) => !prev)}
+                  className="absolute bottom-3.5 right-3.5 z-20 inline-flex min-h-[36px] items-center gap-1.5 rounded-full border border-sky-400/40 bg-slate-950/85 px-3 py-1.5 font-mono text-[10px] font-semibold text-sky-300 backdrop-blur-md transition hover:border-sky-400"
+                >
+                  <Hand className="h-3.5 w-3.5" />
+                  {touchInteractive ? 'Lock Scroll' : 'Touch 3D'}
+                </button>
+              )}
+
+              {!reduced && supportsWebGL && orbitInView ? (
                 <ErrorBoundary
                   fallback={
                     <div className="flex h-full items-center justify-center text-xs text-[var(--text-muted)]">
@@ -149,12 +191,25 @@ export function SkillsSection({ theme }: { theme: ThemeMode }) {
                       </div>
                     }
                   >
-                    <SkillsOrbit3D theme={theme} />
+                    <SkillsOrbit3D
+                      theme={theme}
+                      interactive={allowOrbitDrag}
+                      compact={isMobileViewport || isLowPower || isTouch}
+                    />
                   </Suspense>
                 </ErrorBoundary>
               ) : (
-                <div className="flex h-full items-center justify-center px-6 text-center text-xs text-[var(--text-muted)]">
-                  3D Orbit animation paused (reduced motion preference active).
+                <div className="flex h-full flex-col items-center justify-center gap-2 px-6 text-center text-xs text-[var(--text-muted)]">
+                  <span className="font-mono text-sky-400">
+                    C++ · Python · React · TypeScript · Supabase · Next.js
+                  </span>
+                  <span>
+                    {reduced
+                      ? '3D Orbit animation paused (reduced motion active).'
+                      : !supportsWebGL
+                      ? 'WebGL is disabled on this browser.'
+                      : '3D Orbit pauses when off-screen for battery efficiency.'}
+                  </span>
                 </div>
               )}
             </div>

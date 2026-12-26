@@ -19,7 +19,7 @@ function Constellation({ theme }: { theme: ThemeMode }) {
 
   useFrame((_, delta) => {
     if (groupRef.current) {
-      groupRef.current.rotation.y += Math.min(delta, 0.05) * 0.16
+      groupRef.current.rotation.y += Math.min(delta, 0.05) * 0.2
     }
   })
 
@@ -37,18 +37,18 @@ function Constellation({ theme }: { theme: ThemeMode }) {
         </mesh>
 
         <mesh rotation={[Math.PI / 3, 0.3, 0]}>
-          <torusGeometry args={[1.95, 0.012, 12, 96]} />
+          <torusGeometry args={[1.95, 0.012, 12, 72]} />
           <meshBasicMaterial color="#38bdf8" transparent opacity={0.3} />
         </mesh>
         <mesh rotation={[-Math.PI / 3.5, -0.4, 0.5]}>
-          <torusGeometry args={[1.95, 0.012, 12, 96]} />
+          <torusGeometry args={[1.95, 0.012, 12, 72]} />
           <meshBasicMaterial color="#8b5cf6" transparent opacity={0.3} />
         </mesh>
 
         {ORBIT_NODES.map((node) => (
           <group key={node.label} position={node.pos}>
             <mesh>
-              <sphereGeometry args={[0.09, 16, 16]} />
+              <sphereGeometry args={[0.09, 12, 12]} />
               <meshStandardMaterial
                 color="#ffffff"
                 emissive={node.color}
@@ -73,18 +73,32 @@ function Constellation({ theme }: { theme: ThemeMode }) {
   )
 }
 
-export default function SkillsOrbit3D({ theme }: { theme: ThemeMode }) {
+export interface SkillsOrbit3DProps {
+  theme: ThemeMode
+  interactive?: boolean
+  compact?: boolean
+}
+
+export default function SkillsOrbit3D({
+  theme,
+  interactive = true,
+  compact = false,
+}: SkillsOrbit3DProps) {
   return (
     <Canvas
-      dpr={[1, 1.5]}
-      camera={{ position: [0, 0, 5.2], fov: 44 }}
-      gl={{ antialias: true, alpha: true }}
-      className="h-full w-full cursor-grab active:cursor-grabbing"
+      dpr={compact ? [1, 1.25] : [1, 1.5]}
+      camera={{ position: [0, 0, 5.4], fov: 44 }}
+      gl={{ antialias: !compact, alpha: true }}
+      className={`h-full w-full ${
+        interactive ? 'cursor-grab active:cursor-grabbing' : 'pointer-events-none'
+      }`}
     >
       <ambientLight intensity={0.7} />
       <directionalLight position={[4, 4, 4]} intensity={1.1} color="#38bdf8" />
       <Constellation theme={theme} />
-      <OrbitControls enableZoom={false} enablePan={false} autoRotate={false} />
+      {interactive && (
+        <OrbitControls enableZoom={false} enablePan={false} autoRotate={false} />
+      )}
     </Canvas>
   )
 }

@@ -11,7 +11,7 @@ import {
   Twitter,
 } from 'lucide-react'
 import { siteConfig } from '../../config/siteConfig'
-import { submitContactMessage } from '../../services/contactService'
+import { buildMailtoHref, submitContactMessage } from '../../services/contactService'
 import { useToast } from '../common/Toast'
 import { MagneticButton } from '../animations/MagneticButton'
 import { TiltCard3D } from '../animations/TiltCard3D'
@@ -54,23 +54,19 @@ export function ContactSection() {
         website,
       })
 
-      if (result.mode === 'api' && result.delivered) {
+      if (result.delivered) {
         setStatusMessage(result.message)
         showToast('Message delivered', result.message, 'success')
         setName('')
         setEmail('')
         setSubject('')
         setMessage('')
-      } else if (result.mailtoHref) {
-        setStatusMessage(result.message)
-        showToast('Email app handoff ready', 'Nothing was stored; send directly from your email client.', 'info')
-        window.location.href = result.mailtoHref
       }
     } catch (err) {
       const msg =
-        err instanceof Error ? err.message : 'Unable to prepare your message.'
+        err instanceof Error ? err.message : 'Unable to deliver your message right now.'
       setErrorMessage(msg)
-      showToast('Check your form input', msg, 'warning')
+      showToast('Delivery failed', msg, 'warning')
     } finally {
       setSubmitting(false)
     }
@@ -288,32 +284,38 @@ export function ContactSection() {
                 {statusMessage && (
                   <p
                     role="status"
-                    className="rounded-xl border border-sky-400/35 bg-sky-500/10 px-4 py-2.5 text-xs text-[var(--text-secondary)]"
+                    className="rounded-xl border border-emerald-500/35 bg-emerald-500/10 px-4 py-2.5 text-xs font-medium text-emerald-600 dark:text-emerald-300"
                   >
                     {statusMessage}
                   </p>
                 )}
 
                 <div className="flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center justify-between gap-4 pt-1">
-                  <MagneticButton className="w-full sm:w-auto">
-                    <button
-                      type="submit"
-                      disabled={submitting}
-                      className="inline-flex w-full sm:w-auto min-h-[44px] items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-sky-500 via-blue-600 to-violet-600 px-6 py-3 text-sm font-semibold text-white shadow-lg transition hover:brightness-110 disabled:opacity-60"
-                    >
-                      <Send className="h-4 w-4" />
-                      {submitting
-                        ? 'Preparing...'
-                        : siteConfig.contact.endpoint
-                        ? 'Send Message'
-                        : 'Open Email App'}
-                    </button>
-                  </MagneticButton>
+                  <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
+                    <MagneticButton className="w-full sm:w-auto">
+                      <button
+                        type="submit"
+                        disabled={submitting}
+                        className="inline-flex w-full sm:w-auto min-h-[44px] items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-sky-500 via-blue-600 to-violet-600 px-6 py-3 text-sm font-semibold text-white shadow-lg transition hover:brightness-110 disabled:opacity-60"
+                      >
+                        <Send className="h-4 w-4" />
+                        {submitting ? 'Sending...' : 'Send Message'}
+                      </button>
+                    </MagneticButton>
+
+                    {errorMessage && (
+                      <a
+                        href={buildMailtoHref({ name, email, subject, message })}
+                        className="inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-4 py-2.5 text-xs font-medium text-[var(--text-secondary)] transition hover:border-sky-400/50 hover:text-[var(--text-primary)]"
+                      >
+                        <Mail className="h-3.5 w-3.5 text-sky-500 dark:text-sky-400" />
+                        Use email app instead
+                      </a>
+                    )}
+                  </div>
 
                   <p className="text-[11px] text-[var(--text-muted)] max-w-xs">
-                    {siteConfig.contact.endpoint
-                      ? 'Delivered securely via configured form endpoint.'
-                      : 'Static mode: validates and opens your email client with pre-filled details (no fake success state).'}
+                    Sends directly to my inbox via <span className="font-mono">/api/contact</span> without redirecting you away from this page.
                   </p>
                 </div>
               </form>

@@ -74,17 +74,24 @@ npm run preview
 
 ## Environment Variables (`.env.example`)
 
-Copy `.env.example` to `.env.local` if you want to customize links or add a verified contact endpoint:
+Copy `.env.example` to `.env.local` for local testing, and add the server-side email variables in **Vercel → Project Settings → Environment Variables** so visitors can send messages directly from the contact form without being redirected to Gmail:
 
+### Direct Email Delivery (Server-Side — Never prefix with `VITE_`)
+Configure **one** of these providers:
+- **Gmail SMTP (recommended):** `CONTACT_TO_EMAIL=chaurasiyakrishn05@gmail.com`, `GMAIL_USER=chaurasiyakrishn05@gmail.com`, `GMAIL_APP_PASSWORD=<16-char Google App Password>`
+- **Resend API:** `RESEND_API_KEY=<key>`
+- **Web3Forms:** `WEB3FORMS_ACCESS_KEY=<key>`
+
+### Public Client Variables (`VITE_*`)
 - `VITE_GITHUB_USERNAME` (default: `Kris05C`)
 - `VITE_LINKEDIN_URL`
 - `VITE_INSTAGRAM_URL`
 - `VITE_X_URL`
 - `VITE_CONTACT_EMAIL`
 - `VITE_PORTFOLIO_URL`
-- `VITE_CONTACT_ENDPOINT` *(optional — leave blank to use direct email-app handoff without fake delivery states)*
+- `VITE_CONTACT_ENDPOINT` *(optional override — leave blank to use built-in `/api/contact`)*
 
-> **Security:** Never place secret API keys or service-role tokens in `VITE_*` variables.
+> **Security:** Never place `GMAIL_APP_PASSWORD`, `RESEND_API_KEY`, or any secret token in `VITE_*` variables.
 
 ---
 

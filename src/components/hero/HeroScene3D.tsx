@@ -4,11 +4,12 @@ import { Float, MeshDistortMaterial, Sparkles } from '@react-three/drei'
 import * as THREE from 'three'
 import type { ThemeMode } from '../../hooks/useTheme'
 
-interface HeroScene3DProps {
+export interface HeroScene3DProps {
   theme: ThemeMode
+  compact?: boolean
 }
 
-function ArchitectCore({ theme }: { theme: ThemeMode }) {
+function ArchitectCore({ theme, compact }: { theme: ThemeMode; compact?: boolean }) {
   const groupRef = useRef<THREE.Group>(null)
   const ringOneRef = useRef<THREE.Mesh>(null)
   const ringTwoRef = useRef<THREE.Mesh>(null)
@@ -25,8 +26,8 @@ function ArchitectCore({ theme }: { theme: ThemeMode }) {
     const t = state.clock.getElapsedTime()
 
     if (groupRef.current) {
-      const targetX = state.pointer.y * 0.28
-      const targetY = state.pointer.x * 0.36
+      const targetX = compact ? 0.12 : state.pointer.y * 0.28
+      const targetY = compact ? t * 0.18 : state.pointer.x * 0.36 + t * 0.14
       groupRef.current.rotation.x = THREE.MathUtils.lerp(
         groupRef.current.rotation.x,
         targetX,
@@ -34,7 +35,7 @@ function ArchitectCore({ theme }: { theme: ThemeMode }) {
       )
       groupRef.current.rotation.y = THREE.MathUtils.lerp(
         groupRef.current.rotation.y,
-        targetY + t * 0.14,
+        targetY,
         dt * 3.5
       )
     }
@@ -61,23 +62,21 @@ function ArchitectCore({ theme }: { theme: ThemeMode }) {
   })
 
   return (
-    <group ref={groupRef} position={[0, 0, 0]}>
-      <Float speed={1.6} rotationIntensity={0.35} floatIntensity={0.65}>
-        {/* Inner liquid-metal / glass core */}
+    <group ref={groupRef} position={[0, 0, 0]} scale={compact ? 0.85 : 1}>
+      <Float speed={1.5} rotationIntensity={0.3} floatIntensity={0.55}>
         <mesh>
-          <icosahedronGeometry args={[1.15, 4]} />
+          <icosahedronGeometry args={[1.15, compact ? 2 : 4]} />
           <MeshDistortMaterial
             color={coreColor}
             emissive={primaryColor}
             emissiveIntensity={isDark ? 0.28 : 0.14}
             roughness={0.22}
             metalness={0.85}
-            distort={0.24}
-            speed={1.8}
+            distort={compact ? 0.18 : 0.24}
+            speed={1.6}
           />
         </mesh>
 
-        {/* Outer geodesic wireframe lattice */}
         <mesh ref={wireRef} scale={1.45}>
           <icosahedronGeometry args={[1.08, 1]} />
           <meshBasicMaterial
@@ -88,9 +87,8 @@ function ArchitectCore({ theme }: { theme: ThemeMode }) {
           />
         </mesh>
 
-        {/* Orbital Ring 1 */}
         <mesh ref={ringOneRef} rotation={[Math.PI * 0.35, 0.2, 0]}>
-          <torusGeometry args={[2.05, 0.016, 16, 110]} />
+          <torusGeometry args={[2.05, 0.016, 12, compact ? 72 : 110]} />
           <meshStandardMaterial
             color={primaryColor}
             emissive={primaryColor}
@@ -99,7 +97,7 @@ function ArchitectCore({ theme }: { theme: ThemeMode }) {
             metalness={0.8}
           />
           <mesh position={[2.05, 0, 0]}>
-            <sphereGeometry args={[0.07, 16, 16]} />
+            <sphereGeometry args={[0.07, 12, 12]} />
             <meshStandardMaterial
               color="#ffffff"
               emissive={primaryColor}
@@ -108,9 +106,8 @@ function ArchitectCore({ theme }: { theme: ThemeMode }) {
           </mesh>
         </mesh>
 
-        {/* Orbital Ring 2 */}
         <mesh ref={ringTwoRef} rotation={[-Math.PI * 0.3, Math.PI * 0.25, 0.4]}>
-          <torusGeometry args={[2.42, 0.013, 16, 120]} />
+          <torusGeometry args={[2.42, 0.013, 12, compact ? 72 : 120]} />
           <meshStandardMaterial
             color={secondaryColor}
             emissive={secondaryColor}
@@ -119,7 +116,7 @@ function ArchitectCore({ theme }: { theme: ThemeMode }) {
             metalness={0.8}
           />
           <mesh position={[-2.42, 0, 0]}>
-            <sphereGeometry args={[0.065, 16, 16]} />
+            <sphereGeometry args={[0.065, 12, 12]} />
             <meshStandardMaterial
               color="#ffffff"
               emissive={secondaryColor}
@@ -128,9 +125,8 @@ function ArchitectCore({ theme }: { theme: ThemeMode }) {
           </mesh>
         </mesh>
 
-        {/* Orbital Ring 3 */}
         <mesh ref={ringThreeRef} rotation={[Math.PI * 0.48, -0.35, 0]}>
-          <torusGeometry args={[2.78, 0.009, 12, 120]} />
+          <torusGeometry args={[2.78, 0.009, 10, compact ? 64 : 120]} />
           <meshStandardMaterial
             color={primaryColor}
             transparent
@@ -142,10 +138,10 @@ function ArchitectCore({ theme }: { theme: ThemeMode }) {
       </Float>
 
       <Sparkles
-        count={68}
-        scale={6.4}
-        size={isDark ? 2.2 : 1.7}
-        speed={0.35}
+        count={compact ? 26 : 64}
+        scale={6.2}
+        size={isDark ? 2.1 : 1.7}
+        speed={0.3}
         opacity={isDark ? 0.65 : 0.45}
         color={primaryColor}
       />
@@ -153,18 +149,22 @@ function ArchitectCore({ theme }: { theme: ThemeMode }) {
   )
 }
 
-export default function HeroScene3D({ theme }: HeroScene3DProps) {
+export default function HeroScene3D({ theme, compact = false }: HeroScene3DProps) {
   return (
     <Canvas
-      dpr={[1, 1.75]}
+      dpr={compact ? [1, 1.25] : [1, 1.75]}
       camera={{ position: [0, 0, 6.2], fov: 42 }}
-      gl={{ antialias: true, alpha: true, powerPreference: 'high-performance' }}
+      gl={{
+        antialias: !compact,
+        alpha: true,
+        powerPreference: compact ? 'default' : 'high-performance',
+      }}
       className="h-full w-full"
     >
       <ambientLight intensity={theme === 'dark' ? 0.55 : 0.85} />
       <directionalLight position={[5, 5, 5]} intensity={1.35} color="#38bdf8" />
       <pointLight position={[-5, -3, 3]} intensity={1.1} color="#8b5cf6" />
-      <ArchitectCore theme={theme} />
+      <ArchitectCore theme={theme} compact={compact} />
     </Canvas>
   )
 }
