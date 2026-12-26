@@ -218,11 +218,14 @@ export default async function handler(req, res) {
       })
     }
 
+    console.warn(
+      'Contact API: no email provider configured. Set GMAIL_APP_PASSWORD, RESEND_API_KEY, or WEB3FORMS_ACCESS_KEY in environment variables.'
+    )
     return res.status(503).json({
       ok: false,
       notConfigured: true,
       error:
-        'Direct email delivery is not configured on this server yet (set GMAIL_APP_PASSWORD, RESEND_API_KEY, or WEB3FORMS_ACCESS_KEY).',
+        'Direct form delivery is not active on this server yet. Please use "Use email app instead" or copy my email address.',
     })
   } catch (error) {
     console.error('Contact API delivery error:', error)
