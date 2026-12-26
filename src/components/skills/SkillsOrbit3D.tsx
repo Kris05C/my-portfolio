@@ -56,7 +56,13 @@ function Constellation({ theme }: { theme: ThemeMode }) {
               />
             </mesh>
             <Html distanceFactor={7.5} center>
-              <div className="pointer-events-none select-none whitespace-nowrap rounded-full border border-sky-400/30 bg-slate-950/85 px-2.5 py-0.5 font-mono text-[10px] font-medium text-sky-100 shadow-lg backdrop-blur-md">
+              <div
+                className={`pointer-events-none select-none whitespace-nowrap rounded-full border px-2.5 py-0.5 font-mono text-[10px] font-medium shadow-lg backdrop-blur-md ${
+                  isDark
+                    ? 'border-sky-400/35 bg-slate-950/90 text-sky-100'
+                    : 'border-blue-500/30 bg-white/95 text-slate-900'
+                }`}
+              >
                 {node.label}
               </div>
             </Html>

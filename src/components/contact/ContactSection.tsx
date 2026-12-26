@@ -279,7 +279,7 @@ export function ContactSection() {
                 {errorMessage && (
                   <p
                     role="alert"
-                    className="rounded-xl border border-rose-400/35 bg-rose-500/10 px-4 py-2.5 text-xs text-rose-300"
+                    className="rounded-xl border border-rose-500/35 bg-rose-500/10 px-4 py-2.5 text-xs font-medium text-rose-600 dark:text-rose-300"
                   >
                     {errorMessage}
                   </p>

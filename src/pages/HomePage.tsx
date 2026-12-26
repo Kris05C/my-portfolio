@@ -68,11 +68,16 @@ export function HomePage({ theme, onActiveSectionChange }: HomePageProps) {
     <main id="main-content">
       <HeroSection theme={theme} />
       <AboutSection />
+      <div className="section-divider mx-auto max-w-6xl opacity-70" />
       <SkillsSection theme={theme} />
+      <div className="section-divider mx-auto max-w-6xl opacity-70" />
       <ProjectsSection />
+      <div className="section-divider mx-auto max-w-6xl opacity-70" />
       <JourneyEducationFocusSection />
+      <div className="section-divider mx-auto max-w-6xl opacity-70" />
       <GitHubSection />
       <LinkedInSection />
+      <div className="section-divider mx-auto max-w-6xl opacity-70" />
       <ContactSection />
     </main>
   )
