@@ -40,6 +40,7 @@ export const siteConfig = {
   contact: {
     email: env.VITE_CONTACT_EMAIL || 'chaurasiyakrishn05@gmail.com',
     endpoint: env.VITE_CONTACT_ENDPOINT || '',
+    web3FormsKey: env.VITE_WEB3FORMS_ACCESS_KEY || '',
     portfolioUrl: env.VITE_PORTFOLIO_URL || 'https://krishna-chaurasiya.vercel.app',
   },
   github: {

@@ -64,6 +64,37 @@ export async function submitContactMessage(
   }
 
   const endpoint = siteConfig.contact.endpoint.trim() || '/api/contact'
+  const web3Key = siteConfig.contact.web3FormsKey.trim()
+
+  // Optional direct client-side Web3Forms delivery if VITE_WEB3FORMS_ACCESS_KEY is configured
+  if (!siteConfig.contact.endpoint.trim() && web3Key) {
+    const w3Res = await fetch('https://api.web3forms.com/submit', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Accept: 'application/json',
+      },
+      body: JSON.stringify({
+        access_key: web3Key,
+        name: clean.name,
+        email: clean.email,
+        subject: `[Portfolio] ${clean.subject}`,
+        message: clean.message,
+      }),
+    })
+    const w3Data = (await w3Res.json().catch(() => ({}))) as {
+      success?: boolean
+      message?: string
+    }
+    if (!w3Res.ok || !w3Data.success) {
+      throw new Error(w3Data.message || `Email delivery returned HTTP ${w3Res.status}.`)
+    }
+    return {
+      delivered: true,
+      provider: 'web3forms-client',
+      message: 'Your message was sent directly to Krishna’s inbox.',
+    }
+  }
 
   let response: Response
   try {

@@ -12,6 +12,15 @@ function sanitize(value, maxLength) {
     .slice(0, maxLength)
 }
 
+function escapeHtml(value) {
+  return String(value ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;')
+}
+
 function getClientIp(req) {
   const fwd = req.headers['x-forwarded-for']
   if (typeof fwd === 'string' && fwd.length > 0) {
@@ -47,28 +56,35 @@ async function readJsonBody(req) {
 }
 
 async function sendViaGmailSmtp({ toEmail, gmailUser, appPassword, name, email, subject, message }) {
+  const cleanUser = gmailUser.trim()
+  const cleanDisplayName = name.replace(/["\r\n]/g, '')
   const transporter = nodemailer.createTransport({
-    service: 'gmail',
+    host: 'smtp.gmail.com',
+    port: 465,
+    secure: true,
+    connectionTimeout: 10_000,
+    greetingTimeout: 10_000,
+    socketTimeout: 15_000,
     auth: {
-      user: gmailUser,
+      user: cleanUser,
       pass: appPassword,
     },
   })
 
   await transporter.sendMail({
-    from: `"Portfolio Contact · ${name}" <${gmailUser}>`,
-    to: toEmail,
+    from: `"Portfolio Contact · ${cleanDisplayName}" <${cleanUser}>`,
+    to: toEmail.trim(),
     replyTo: email,
     subject: `[Portfolio] ${subject}`,
     text: `New message from your portfolio contact form:\n\nName: ${name}\nEmail: ${email}\nSubject: ${subject}\n\nMessage:\n${message}`,
     html: `
       <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; color: #0f172a;">
         <h2 style="margin-bottom: 12px; color: #0284c7;">New Portfolio Inquiry</h2>
-        <p><strong>Name:</strong> ${name}</p>
-        <p><strong>Email:</strong> ${email}</p>
-        <p><strong>Subject:</strong> ${subject}</p>
+        <p><strong>Name:</strong> ${escapeHtml(name)}</p>
+        <p><strong>Email:</strong> ${escapeHtml(email)}</p>
+        <p><strong>Subject:</strong> ${escapeHtml(subject)}</p>
         <hr style="border: 0; border-top: 1px solid #e2e8f0; margin: 16px 0;" />
-        <p style="white-space: pre-wrap; line-height: 1.6;">${message}</p>
+        <p style="white-space: pre-wrap; line-height: 1.6;">${escapeHtml(message)}</p>
       </div>
     `,
   })
@@ -83,25 +99,31 @@ async function sendViaResend({ apiKey, toEmail, fromEmail, name, email, subject,
     },
     body: JSON.stringify({
       from: fromEmail || 'Portfolio Contact <onboarding@resend.dev>',
-      to: [toEmail],
+      to: [toEmail.trim()],
       reply_to: email,
       subject: `[Portfolio] ${subject}`,
       text: `Name: ${name}\nEmail: ${email}\nSubject: ${subject}\n\n${message}`,
     }),
   })
 
+  const raw = await res.text()
   if (!res.ok) {
-    const errText = await res.text()
-    throw new Error(`Resend API error (${res.status}): ${errText}`)
+    const err = new Error(`Resend API error (${res.status}): ${raw.slice(0, 200)}`)
+    err.publicHint =
+      res.status === 401 || res.status === 403
+        ? 'Resend rejected the API key or unverified sender/recipient.'
+        : `Resend API returned HTTP ${res.status}.`
+    throw err
   }
 }
 
-async function sendViaWeb3Forms({ accessKey, name, email, subject, message }) {
+async function sendViaWeb3Forms({ accessKey, name, email, subject, message, origin }) {
   const res = await fetch('https://api.web3forms.com/submit', {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json',
       Accept: 'application/json',
+      ...(origin ? { Origin: origin, Referer: origin } : {}),
     },
     body: JSON.stringify({
       access_key: accessKey,
@@ -112,9 +134,23 @@ async function sendViaWeb3Forms({ accessKey, name, email, subject, message }) {
     }),
   })
 
-  const data = await res.json()
-  if (!res.ok || !data.success) {
-    throw new Error(data.message || `Web3Forms error (${res.status})`)
+  const raw = await res.text()
+  let data = null
+  try {
+    data = JSON.parse(raw)
+  } catch {
+    const err = new Error(`Web3Forms non-JSON response (${res.status})`)
+    err.publicHint =
+      res.status === 403
+        ? 'Web3Forms blocked the server request (Cloudflare protection). Use Gmail App Password, Resend, or VITE_WEB3FORMS_ACCESS_KEY.'
+        : `Web3Forms returned unexpected response (HTTP ${res.status}).`
+    throw err
+  }
+
+  if (!res.ok || !data?.success) {
+    const err = new Error(data?.message || `Web3Forms error (${res.status})`)
+    err.publicHint = data?.message || `Web3Forms returned HTTP ${res.status}.`
+    throw err
   }
 }
 
@@ -162,11 +198,12 @@ export default async function handler(req, res) {
     return res.status(400).json({ ok: false, error: 'Message must be at least 10 characters.' })
   }
 
-  const toEmail = process.env.CONTACT_TO_EMAIL || 'chaurasiyakrishn05@gmail.com'
-  const gmailUser = process.env.GMAIL_USER || toEmail
+  const toEmail = (process.env.CONTACT_TO_EMAIL || 'chaurasiyakrishn05@gmail.com').trim()
+  const gmailUser = (process.env.GMAIL_USER || toEmail).trim()
   const gmailAppPassword = (process.env.GMAIL_APP_PASSWORD || '').replace(/\s+/g, '')
   const resendApiKey = (process.env.RESEND_API_KEY || '').trim()
   const web3FormsKey = (process.env.WEB3FORMS_ACCESS_KEY || '').trim()
+  const origin = typeof req.headers.origin === 'string' ? req.headers.origin : undefined
 
   try {
     if (gmailAppPassword) {
@@ -210,6 +247,7 @@ export default async function handler(req, res) {
         email,
         subject,
         message,
+        origin,
       })
       return res.status(200).json({
         ok: true,
@@ -229,9 +267,19 @@ export default async function handler(req, res) {
     })
   } catch (error) {
     console.error('Contact API delivery error:', error)
+    let hint = error?.publicHint
+    if (!hint && error?.code === 'EAUTH') {
+      hint =
+        'Gmail authentication failed — ensure GMAIL_USER matches the Google account and GMAIL_APP_PASSWORD is a valid 16-character Google App Password.'
+    } else if (!hint && (error?.code === 'ETIMEDOUT' || error?.code === 'ECONNECTION')) {
+      hint = 'Connection to the mail server timed out. Please try again.'
+    }
+
     return res.status(502).json({
       ok: false,
-      error: 'Email delivery failed on the server. Please try again or email directly.',
+      error:
+        hint ||
+        'Email delivery failed on the server. Please try again or email directly.',
     })
   }
 }
